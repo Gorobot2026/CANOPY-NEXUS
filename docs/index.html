@@ -1,0 +1,12 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Canopy Nexus | ศูนย์สำรวจป่า</title>
+<link rel="stylesheet" href="style.css"><script defer src="config.js"></script><script defer src="booth-audio.js"></script><script defer src="app.js"></script>
+<header><b>◈ &nbsp; CANOPY NEXUS</b><button id="booth-sound" aria-pressed="false">เปิดเสียงประจำบูธ</button><button id="settings">ตั้งค่าการเชื่อมต่อ</button></header>
+<main><div class="headline"><div><small>PROTECT &nbsp;/&nbsp; EXPLORE</small><h1>ศูนย์สำรวจป่า</h1></div><span id="mode">โหมดสาธิต</span></div>
+<div class="grid"><section class="mapcard"><h2>แผนที่พื้นที่สำรวจ</h2><div class="map">
+<svg aria-hidden="true" viewBox="0 0 700 380" preserveAspectRatio="none"><defs><pattern id="forest" width="62" height="48" patternUnits="userSpaceOnUse"><path d="M8 37l11-25 11 25zm25-15 7-16 8 16z" fill="#446751"/><path d="M2 44l9-19 9 19z" fill="#2d5040"/></pattern></defs><rect width="700" height="380" fill="#385a46"/><rect width="700" height="380" fill="url(#forest)"/><path d="M500 -20C343 84 537 109 360 185S403 294 237 400" stroke="#6ba396" fill="none" stroke-width="21"/><path d="M145 94Q280 6 480 90T542 287Q344 336 166 266Z" fill="none" stroke="#d7d0aa" stroke-dasharray="6 8" stroke-width="3"/></svg>
+<button class="pin a" data-z="A">A</button><button class="pin b" data-z="B">B</button><button class="pin c" data-z="C">C</button><button class="pin d" data-z="D">D</button></div>
+<div id="soundbuttons" class="sounds"></div>
+<div class="plant"><label>สำรวจพืช <select id="zone"><option>A</option><option>B</option><option selected>C</option><option>D</option></select></label><button id="plant">ค้นหาใบลายจุด</button></div></section>
+<section><small>MISSION CONTROL</small><h2 id="title">รอสัญญาณจากสถานี</h2><p id="detail" aria-live="polite">กดปุ่มเหตุการณ์ หรือเลือกโซนสำหรับสำรวจพืช</p><div id="photo"></div><div id="actions"></div><p id="msg" role="status"></p></section></div>
+<section class="log"><h2>บันทึกภารกิจ</h2><div id="records"></div></section></main>
+<dialog id="dlg"><form id="form"><h2>เชื่อมต่อ Google Sheets</h2><label>Apps Script Web App URL<input type="url" id="url" placeholder="https://script.google.com/macros/s/…/exec"></label><label>รหัสประจำบูธ<input type="password" id="key" autocomplete="off"></label><p id="err" role="status"></p><button type="submit">เชื่อมต่อ</button> <button type="button" id="demo">ใช้โหมดสาธิต</button> <button type="button" id="close">ปิด</button></form></dialog></html>
