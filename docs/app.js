@@ -29,10 +29,12 @@ async function mutate(action,args){
 function create(i,z){
  if(busy)return;if(i<4)play(i);
  const item={id:'web-'+crypto.randomUUID(),zone:z,type:types[i],source:'WEB'};
- if(online)return mutate('create',item);
+ if(online)return mutate('create',item).then(()=>{if(rows.some(r=>r.id===item.id))field.notify({...item,created:new Date()})});
+ field.notify({...item,created:new Date()});
  demoRows.unshift({...item,status:'ALERT',created:new Date().toISOString()});demoRows=demoRows.slice(0,40);applyRows(demoRows);
 }
 function demoImage(r){
+ if(field.get(r.zone).image)return field.get(r.zone).image;
  const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d');
  x.fillStyle='#244d3c';x.fillRect(0,0,640,360);x.fillStyle='#98be78';x.beginPath();x.ellipse(320,160,116,49,-.45,0,Math.PI*2);x.fill();
  if(r.type==='PLANT'){x.fillStyle='#f0dc85';for(const [a,b] of [[260,166],[300,143],[324,172],[353,138],[376,149]]){x.beginPath();x.arc(a,b,8,0,7);x.fill()}}
@@ -53,12 +55,14 @@ function render(){
  el('detail').textContent=r?states[r.status]+' · '+(r.source==='MODEL'?'ปุ่มที่โมเดล':'ปุ่มบนเว็บไซต์'):'กดปุ่มเหตุการณ์ หรือเลือกโซนสำหรับสำรวจพืช';
  const add=(s,f)=>{const b=button(s,f);b.disabled=busy;el('actions').append(b)};
  if(r){
+ if(r.type!=='PLANT' && r.status!=='DONE')el('title').textContent=field.heading(r.zone)+' · Zone '+r.zone;
  if(r.status==='ALERT')add('ส่งโดรนสำรวจ',()=>step(r,'dispatch','SURVEY'));
  if(r.status==='SURVEY'){el('detail').textContent+=' · เลื่อนโดรนไปยังเป้าหมายแล้วกดถ่ายภาพ';add(online?'ขอภาพ ESP32-CAM':'ถ่ายภาพจำลอง',()=>step(r,'capture','REVIEW'))}
- if(r.status==='REQUEST')el('detail').textContent+=' · เปิด bridge.py ที่คอมพิวเตอร์ประจำบูธ';
+ if(r.status==='REQUEST')el('detail').textContent+=' · รอ ESP32-CAM ส่งภาพผ่าน Wi-Fi';
  if(r.hasPhoto){if(images.has(r.id)){const im=new Image();im.alt=online?'ภาพจาก ESP32-CAM':'ภาพจำลองการสำรวจ';im.src=images.get(r.id);el('photo').append(im)}else if(online)fetchImage(r)}
  if(r.status==='REVIEW'&&images.has(r.id))add(r.type==='PLANT'?'ยืนยันว่าพบพืช':'ยืนยันภาพเหตุการณ์',()=>step(r,'confirm','DONE'));
  }
+ const cfg=r?field.get(r.zone):{};el('fieldnote').textContent=cfg.note||'';el('samplefigure').hidden=!cfg.image;if(cfg.image)el('sample').src=cfg.image;
  if(!rows.length)el('records').textContent='ยังไม่มีภารกิจ';
  rows.forEach(q=>{const b=button(new Date(q.created).toLocaleTimeString('th-TH')+'   ·   Zone '+q.zone+'   ·   '+names[types.indexOf(q.type)]+'   ·   '+states[q.status],()=>pick(q.id));b.className='row';b.setAttribute('aria-current',String(q.id===selected));el('records').append(b)});
  document.querySelectorAll('.pin,.sounds button,#plant,#settings').forEach(b=>b.disabled=busy);
@@ -74,4 +78,4 @@ el('form').onsubmit=async e=>{e.preventDefault();const u=el('url').value.trim(),
  const submit=e.submitter;submit.disabled=true;
  try{const d=await rpc('list',{},u,k);version++;api=u;key=k;boothSound.reset();online=true;images.clear();lastNewest='';localStorage.setItem('canopy-url',u);sessionStorage.setItem('canopy-key',k);applyRows(d.rows);el('dlg').close()}
  catch(err){el('err').textContent='เชื่อมต่อไม่สำเร็จ · '+err.message}finally{submit.disabled=false}};
-if(key&&api){online=true;refresh()}render();setInterval(()=>{if(!document.hidden)refresh()},6000);
+if(key&&api){online=true;refresh()}render();setInterval(()=>{if(!document.hidden)refresh()},4000);

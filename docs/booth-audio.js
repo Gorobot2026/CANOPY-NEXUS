@@ -43,7 +43,9 @@ const boothSound = (() => {
       if (seen.has(row.id)) continue;
       seen.add(row.id);
       const index = tracks.indexOf(row.type);
-      if (!baseline || !active || row.source !== 'MODEL' || index < 0) continue;
+      if (!baseline || row.source !== 'MODEL' || index < 0) continue;
+      field.notify(row);
+      if (!active) continue;
       const sound = ctx.createBufferSource();
       sound.buffer = buffers[index];
       sound.connect(ctx.destination);
