@@ -1,0 +1,36 @@
+:root{color-scheme:dark;--bg:#0b1219;--panel:#111d27;--line:#354854;--text:#edf3f5;--muted:#a8bbc2;--cyan:#69dce7;--amber:#ffc778}
+body{background:var(--bg);color:var(--text);font-family:"Leelawadee UI",system-ui,sans-serif}
+body .topbar{display:flex;flex-wrap:nowrap;min-height:65px;padding:10px 24px;gap:24px;background:#101922;border-bottom:1px solid var(--line);box-shadow:none}
+.topbar b{width:auto;margin:0;font:700 21px/1.2 system-ui;letter-spacing:-.04em;white-space:nowrap}
+.topbar i{font:normal 28px/1 system-ui;color:#a1cf73}
+.topbar h1{border-left:1px solid var(--line);padding-left:22px;font-size:23px;margin:0}
+.topbar .connection{margin-left:auto}.topbar #mode{border-color:var(--line);background:#14252e;color:var(--cyan);white-space:nowrap}
+.topbar time{border-left:1px solid var(--line);padding-left:18px;font:600 22px monospace}#net{color:var(--muted)}
+.station-nav{position:fixed;inset:65px auto 0 0;width:88px;border-right:1px solid var(--line);background:#101922;padding-top:12px}
+.station-nav a,.station-nav button{display:grid;justify-items:center;gap:3px;width:100%;padding:12px 2px;border:0;border-radius:0;border-bottom:1px solid #23333d;background:transparent;color:var(--muted);text-decoration:none;font-size:13px;font-weight:600}
+.station-nav span{font:22px/1.2 system-ui}.station-nav a:hover,.station-nav button:hover{background:#1e3541;color:var(--cyan)}
+main#station{max-width:1800px;margin:0 0 0 88px;padding:20px clamp(12px,2vw,30px) 40px}
+.instruments,.workspace{display:grid;gap:12px}.instruments{grid-template-columns:1fr 1.25fr .8fr}.workspace{grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);align-items:start}
+section,dialog,.station-tools,#fieldbook,section.log,.instruments .telemetry{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;box-shadow:none}
+.instruments>section{margin:0;padding:15px 18px;min-width:0}.instruments .telemetry{display:block;position:relative}
+.instruments small,.panel-heading small,#fieldbook small{color:var(--muted);font:600 12px/1.4 monospace;letter-spacing:.07em}
+.instruments h2{font-size:17px;margin:1px 0 5px}.telemetry #pirval,.telemetry #gasval{display:block;font:650 clamp(18px,2.15vw,33px)/1.35 "Leelawadee UI",system-ui;color:var(--cyan);overflow-wrap:anywhere}
+.telemetry #gastime,.telemetry #pirtime{color:var(--muted);font-size:13px;margin:3px 0}
+.telemetry svg{display:block;background:transparent!important;max-height:22px}.telemetry polyline{stroke:var(--cyan)}
+#zone-switch{display:flex;gap:5px;margin-top:10px}button,select,input,textarea{border:1px solid #46606c;background:#172932;color:var(--text);font:inherit}
+#zone-switch button{flex:1;padding:5px 3px;font:700 20px monospace}#zone-switch [aria-pressed=true],#actions>button:first-of-type{color:#092228;background:var(--cyan);border-color:var(--cyan)}
+.bulletin{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:10px 16px;margin:12px 0;background:#162730;border:1px solid #34515b;border-radius:6px}
+.bulletin.alert{background:#382b1b;border-color:#85602f;color:var(--amber)}.bulletin #title{font-size:19px;margin:0}.bulletin #detail{font-size:14px;color:inherit;margin:0}
+#camera,#station-map{overflow:hidden;padding:0}.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 15px;border-bottom:1px solid var(--line)}.panel-heading h2{font-size:18px;margin:0}
+.viewfinder{position:relative;display:grid;place-items:center;aspect-ratio:1.65;background:#060c10}.viewfinder>div{grid-area:1/1;width:100%;text-align:center}
+#camera-idle img,#photo img{display:block;width:100%;height:auto;max-height:64vh;object-fit:contain;border-radius:0}#camera-idle img{aspect-ratio:1.65;object-fit:cover}
+#camera-idle span{position:absolute;left:14px;bottom:13px;background:#101820e8;padding:4px 10px;font-size:14px}#camera-wait{color:var(--muted)}
+#fieldnote:not(:empty),#samplefigure{margin:12px}#fieldnote:empty,#msg:empty{display:none}
+#station-map #geomap,#station-map .map{height:clamp(200px,23vw,400px)!important;aspect-ratio:auto;border-radius:0}
+.credit,figcaption,#alert-caption{color:var(--muted)}.credit{padding:0 12px;font-size:11px}#actions{padding:0 12px;margin:10px 0 12px}#actions>button{width:100%;font-weight:700;padding:13px}
+#msg,#err{color:var(--amber);padding:0 12px}.station-tools{margin:14px 0;padding:12px 16px}.station-tools summary{cursor:pointer}.toolbox{padding-top:12px}.sounds button,.plant button,.species-review button{background:#1e333d;border-color:#48616a;color:var(--text)}
+.plant{justify-content:flex-start;border-color:var(--line)}#fieldbook{padding:20px;margin:14px 0}#fieldbook header{color:var(--text)}#fieldbook p{color:var(--muted)}#wild-stats article{border-color:var(--line)}
+.species-review{background:#192932;color:var(--text);border-color:var(--amber)}.log .row{color:var(--text);border-color:var(--line)}.row[aria-current=true]{background:#1c3944;border-left:3px solid var(--cyan)}
+dialog::backdrop{background:#02080dbd}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media(max-width:850px){.station-nav{position:static;width:100%;display:flex;padding:0;border:0}.station-nav a,.station-nav button{padding:7px 1px}.station-nav span{font-size:16px}main#station{margin:0}.workspace{grid-template-columns:minmax(0,1.3fr) minmax(245px,1fr)}.topbar h1{font-size:18px}.topbar time{font-size:16px}}
+@media(max-width:650px){body .topbar{padding:10px;gap:8px;flex-wrap:wrap}.topbar b{font-size:17px}.topbar h1{font-size:16px;padding-left:8px}.topbar time{display:none}.instruments{grid-template-columns:1fr 1fr}.zone-panel{grid-column:1/-1;display:flex;align-items:center;gap:10px}.zone-panel small{display:none}#zone-switch{flex:1;margin:0}.workspace{grid-template-columns:1fr}.instruments>section{padding:10px}.topbar #mode{font-size:12px}.bulletin{gap:5px}.viewfinder{aspect-ratio:1.6}.topbar .connection{gap:4px}}
