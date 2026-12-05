@@ -34,3 +34,15 @@ section,dialog,.station-tools,#fieldbook,section.log,.instruments .telemetry{bac
 dialog::backdrop{background:#02080dbd}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 @media(max-width:850px){.station-nav{position:static;width:100%;display:flex;padding:0;border:0}.station-nav a,.station-nav button{padding:7px 1px}.station-nav span{font-size:16px}main#station{margin:0}.workspace{grid-template-columns:minmax(0,1.3fr) minmax(245px,1fr)}.topbar h1{font-size:18px}.topbar time{font-size:16px}}
 @media(max-width:650px){body .topbar{padding:10px;gap:8px;flex-wrap:wrap}.topbar b{font-size:17px}.topbar h1{font-size:16px;padding-left:8px}.topbar time{display:none}.instruments{grid-template-columns:1fr 1fr}.zone-panel{grid-column:1/-1;display:flex;align-items:center;gap:10px}.zone-panel small{display:none}#zone-switch{flex:1;margin:0}.workspace{grid-template-columns:1fr}.instruments>section{padding:10px}.topbar #mode{font-size:12px}.bulletin{gap:5px}.viewfinder{aspect-ratio:1.6}.topbar .connection{gap:4px}}
+#photo-views{padding:13px 15px;border-top:1px solid var(--line)}
+#photo-views h3{font-size:16px;margin:0 0 9px}
+#views-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#views-list button{overflow:hidden;padding:0 0 6px;font-size:14px}
+#views-list img{display:block;width:100%;aspect-ratio:1.9;object-fit:contain;background:#081017;margin-bottom:5px}
+#view-dialog{width:min(920px,94vw);text-align:center}
+#view-dialog img{display:block;width:100%;max-height:65vh;object-fit:contain;margin:10px 0}
+#scene-picker{margin:10px 12px;padding:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#scene-picker[hidden]{display:none}
+#scene-picker h2{font-size:16px;width:100%;margin:0}
+#scene-picker label{font-size:14px}
+#scene-shutter{background:var(--cyan);color:#092228;font-weight:700}

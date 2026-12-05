@@ -1,4 +1,95 @@
 const noAnimal = 'ไม่พบสัตว์';
+const demoScenes = [
+  ['tiger','เสือ'], ['macaque','ลิง'], ['elephant','ช้าง'],
+  ['logging','เหตุคนตัดไม้'], ['wildfire','เหตุไฟป่า'], ['junglefowl','ไก่ป่า']
+];
+const incidentLabels = new Set(['เหตุคนตัดไม้','เหตุไฟป่า']);
+
+async function captureScene(key) {
+  if(online || busy)return;
+  const active=rows.find(row=>row.id===selected);
+  const existing=active?.type==='MOTION' && active.status==='ALERT' ? active : null;
+  const now=Date.now();
+  const base=existing || {id:'demo-'+crypto.randomUUID(),zone:stationZone,type:'MOTION',source:'WEB',created:now};
+  const row={...base,scene:key,status:'REVIEW',capturedAt:now,hasPhoto:true};
+  const photo='scenes/'+key+'.jpg';
+  busy=true;render();
+  try{
+    const image=new Image();image.src=photo;await image.decode();
+    await saveDemoPhoto({...row,photo});
+    demoPhotos.set(row.id,photo);
+    if(existing)Object.assign(existing,row);else demoRows.unshift(row);
+    if(!online){applyRows(demoRows);pick(row.id);el('camera').scrollIntoView({block:'start'});}
+  }catch{notice('บันทึกภาพสาธิตไม่ได้ กรุณาตรวจไฟล์ภาพและพื้นที่เก็บข้อมูล');}
+  finally{busy=false;render();}
+}
+let currentViewSource = '';
+let viewRevision = 0;
+
+// All three views use the brightness of the same pixels from the selected capture.
+function makePhotoViews(image) {
+  const scale=Math.min(1,960/Math.max(image.naturalWidth,image.naturalHeight));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+  canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
+  const light=new Uint8ClampedArray(canvas.width*canvas.height);
+  for(let i=0;i<light.length;i++){
+    const p=i*4;
+    light[i]=.2126*pixels.data[p]+.7152*pixels.data[p+1]+.0722*pixels.data[p+2];
+  }
+  const palette=[[18,15,55],[79,43,129],[188,61,94],[247,139,62],[255,242,167]];
+  return ['กลางคืนขาวดำ','ไล่สีตามความสว่าง','เส้นขอบ'].map((name,mode)=>{
+    for(let i=0;i<light.length;i++){
+      const p=i*4, v=light[i];
+      if(mode===1){
+        const t=v/255*(palette.length-1), k=Math.min(palette.length-2,Math.floor(t));
+        for(let c=0;c<3;c++) pixels.data[p+c]=palette[k][c]+(palette[k+1][c]-palette[k][c])*(t-k);
+      }else{
+        let ink=255*Math.pow(v/255,.73);
+        if(mode===2){
+          const x=i%canvas.width;
+          const right=x+1<canvas.width?light[i+1]:v;
+          const below=i+canvas.width<light.length?light[i+canvas.width]:v;
+          ink=251-Math.min(235,4*Math.hypot(v-right,v-below));
+        }
+        pixels.data[p]=pixels.data[p+1]=pixels.data[p+2]=ink;
+      }
+    }
+    ctx.putImageData(pixels,0,0);
+    return {name,src:canvas.toDataURL('image/jpeg',.87)};
+  });
+}
+
+async function updatePhotoViews(source,demo) {
+  if(source===currentViewSource)return;
+  currentViewSource=source;
+  const revision=++viewRevision;
+  const section=el('photo-views'), list=el('views-list'), dialog=el('view-dialog');
+  if(dialog.open)dialog.close();
+  el('view-large').removeAttribute('src');
+  list.replaceChildren();section.hidden=!source;
+  if(!source)return;
+  el('views-title').textContent=demo?'ลองดูภาพสาธิต 3 แนว':'ภาพจำลองจากภาพถ่าย';
+  list.textContent='กำลังสร้างภาพจำลอง…';
+  try{
+    const image=new Image();image.src=source;await image.decode();
+    if(revision!==viewRevision)return;
+    const views=makePhotoViews(image);
+    list.replaceChildren();
+    for(const view of views){
+      const thumb=new Image();thumb.src=view.src;thumb.alt='';
+      const b=button(view.name,()=>{
+        el('view-title').textContent='ภาพจำลอง · '+view.name;
+        el('view-large').src=view.src;el('view-large').alt=view.name;
+        dialog.showModal();
+      });
+      b.prepend(thumb);list.append(b);
+    }
+  }catch{if(revision===viewRevision)list.textContent='สร้างภาพจำลองจากภาพนี้ไม่ได้';}
+}
 const wildDrafts = new Map();
 const demoPhotos = new Map();
 let classifier, demoStore;
@@ -59,6 +150,15 @@ async function saveDemoPhoto(record) {
 }
 
 async function initWildBook() {
+  const scenes=document.createElement('section');
+  scenes.id='scene-picker';
+  const title=document.createElement('h2');title.textContent='ถ่ายภาพจำลอง';
+  const label=document.createElement('label');label.textContent='ฉากสำหรับกรรมการ ';
+  const select=document.createElement('select');
+  for(const [key,name] of demoScenes)select.add(new Option(name,key));
+  const shoot=button('ถ่ายภาพจำลอง',()=>captureScene(select.value));
+  shoot.id='scene-shutter';label.append(select);scenes.append(title,label,shoot);
+  el('actions').before(scenes);
   el('wild-day').value = bangkokDay.format(new Date());
   el('wild-day').onchange = renderWildBook;
   for (const z of 'ABCD') el('wild-demo').append(button('จำลองมือผ่าน · '+z, () => create(5,z)));
@@ -115,6 +215,7 @@ async function confirmWildlife(r, value) {
 
 function wildlifeMission(r, add) {
   el('detail').textContent = states[r.status]+' · '+(r.source==='MODEL'?'เซนเซอร์ประจำโซน':'จำลองมือผ่าน');
+  if(r.scene)el('detail').textContent=states[r.status]+' · ภาพจำลองสำหรับกรรมการ';
   if (r.status==='ALERT') {
     if (online) add('ไปสำรวจและถ่ายภาพ',()=>mutate('capture',{id:r.id}));
     else {
@@ -131,13 +232,14 @@ function wildlifeMission(r, add) {
   if (!online) images.set(r.id,src);
   if (r.status==='DONE') { el('detail').textContent+=' · '+r.species; return; }
   if (r.status!=='REVIEW') return;
-  const draft = wildDrafts.get(r.id)||{value:'', choices:[]};
+  const example=demoScenes.find(([key])=>key===r.scene);
+  const draft = wildDrafts.get(r.id)||{value:example?.[1]||'', choices:[]};
   wildDrafts.set(r.id,draft);
   if (!draft.state) suggestSpecies(r,draft,src);
   const panel=document.createElement('div'), hint=document.createElement('p');
   panel.className='species-review'; hint.textContent=draft.state; panel.append(hint);
   const label=document.createElement('label'), input=document.createElement('input');
-  label.textContent='ชนิดสัตว์ที่เห็นในภาพ'; input.maxLength=90; input.value=draft.value;
+  label.textContent=r.scene?'ชนิดสัตว์หรือเหตุการณ์ที่ตรวจยืนยัน':'ชนิดสัตว์ที่เห็นในภาพ'; input.maxLength=90; input.value=draft.value;
   const confirm=button('ยืนยันและบันทึก',()=>confirmWildlife(r,input.value));
   function edit(value) { draft.value=value; input.value=value; confirm.disabled=busy||!value.trim(); }
   input.oninput=()=>edit(input.value); edit(draft.value);
@@ -148,6 +250,9 @@ function wildlifeMission(r, add) {
 }
 
 function renderWildBook() {
+  el('scene-picker').hidden=online;
+  el('scene-shutter').disabled=busy;
+  el('scene-shutter').textContent='ถ่ายภาพจำลอง · โซน '+stationZone;
   const day = el('wild-day').value, target=el('wild-stats');
   el('wild-demo').hidden=online;
   target.replaceChildren();
@@ -166,7 +271,7 @@ function renderWildBook() {
     }
     for (const [species,n] of totals) {
       const line=document.createElement('p');
-      line.textContent=species+' · '+n+'/'+confirmed.length+' ภาพ ('+(100*n/confirmed.length).toLocaleString('th-TH',{maximumFractionDigits:1})+'%)';
+      line.textContent=incidentLabels.has(species)?species+' · ยืนยัน '+n+' เหตุการณ์':species+' · '+n+'/'+confirmed.length+' ภาพ ('+(100*n/confirmed.length).toLocaleString('th-TH',{maximumFractionDigits:1})+'%)';
       card.append(line);
     }
     for(const r of list){
