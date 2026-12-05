@@ -46,3 +46,13 @@ dialog::backdrop{background:#02080dbd}button:focus-visible,a:focus-visible,summa
 #scene-picker h2{font-size:16px;width:100%;margin:0}
 #scene-picker label{font-size:14px}
 #scene-shutter{background:var(--cyan);color:#092228;font-weight:700}
+#station-activity{margin:0 0 12px;padding:8px 14px;border-left:3px solid #65d6c4;background:#132a31;color:#c4eee6;font-size:15px;font-variant-numeric:tabular-nums}
+#alertbox{width:min(455px,calc(100vw - 28px));padding:0 22px 22px;background:#19212a;color:#f8f4ed;border:1px solid #c0754a;border-top:4px solid #ff9763;border-radius:12px;box-shadow:0 18px 70px #03060ac9}
+#alertbox::backdrop{background:#080d14a8}
+.emergency-head{margin:0 -22px 18px;padding:18px 22px;display:flex;align-items:center;gap:15px;background:repeating-linear-gradient(128deg,transparent 0 13px,#ffbc6810 13px 15px),linear-gradient(100deg,#582d26,#31282b);border-bottom:1px solid #845043}
+.emergency-head strong,.emergency-head small{display:block}.emergency-head strong{color:#ffbd8e;font-size:18px}.emergency-head small{color:#f5dace;letter-spacing:.06em;margin-top:3px}
+.hazard-mark{display:grid;place-items:center;width:48px;height:43px;clip-path:polygon(50% 0,100% 100%,0 100%);background:#ffab68;color:#341e17;font:bold 29px/1 system-ui;padding-top:10px}
+#alertbox h2{font-size:clamp(24px,5vw,32px);margin:0 0 8px}#alertbox #alert-note{color:#eadfd7}
+#alertbox button{background:#ffc093;border:0;color:#321c12;width:100%;font-weight:700;padding:10px;margin-top:10px}
+#alertbox[open]{animation:hazard-enter .2s ease-out}@keyframes hazard-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#alertbox[open]{animation:none}}

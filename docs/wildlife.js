@@ -221,6 +221,9 @@ async function confirmWildlife(r, value) {
       Object.assign(r,{species,status:'DONE'});
     }
     wildDrafts.delete(r.id);
+    if(incidentLabels.has(species)){
+      field.notify({...r,type:species==='เหตุไฟป่า'?'FIRE':'SAW',confirmedLabel:species,created:Date.now()});
+    }
   } catch { notice('บันทึกไม่ได้ กรุณาตรวจการเชื่อมต่อและสถานะภาพ'); }
   finally { busy=false; render(); }
 }
